@@ -1,0 +1,72 @@
+[
+  {
+    "_id": 1,
+    "name": "Communication",
+    "description": "Messaging and collaboration tools",
+    "color_hex": "#10b981",
+    "created_at": "2025-11-28T10:40:00Z"
+  },
+  {
+    "_id": 2,
+    "name": "Development",
+    "description": "Development and DevOps tools",
+    "color_hex": "#3b82f6",
+    "created_at": "2025-11-28T10:40:00Z"
+  },
+  {
+    "_id": 3,
+    "name": "Design",
+    "description": "Design and creative tools",
+    "color_hex": "#8b5cf6",
+    "created_at": "2025-11-28T10:40:00Z"
+  },
+  {
+    "_id": 4,
+    "name": "Productivity",
+    "description": "Office and productivity suite",
+    "color_hex": "#f59e0b",
+    "created_at": "2025-11-28T10:40:00Z"
+  },
+  {
+    "_id": 5,
+    "name": "Analytics",
+    "description": "Business Intelligence and analytics",
+    "color_hex": "#ef4444",
+    "created_at": "2025-11-28T10:40:00Z"
+  },
+  {
+    "_id": 6,
+    "name": "Security",
+    "description": "Security and compliance tools",
+    "color_hex": "#6b7280",
+    "created_at": "2025-11-28T10:40:00Z"
+  },
+  {
+    "_id": 7,
+    "name": "Marketing",
+    "description": "Marketing and growth tools",
+    "color_hex": "#ec4899",
+    "created_at": "2025-11-28T10:40:00Z"
+  },
+  {
+    "_id": 8,
+    "name": "HR",
+    "description": "Human resources tools",
+    "color_hex": "#14b8a6",
+    "created_at": "2025-11-28T10:40:00Z"
+  },
+  {
+    "_id": 9,
+    "name": "Finance",
+    "description": "Finance and accounting tools",
+    "color_hex": "#84cc16",
+    "created_at": "2025-11-28T10:40:00Z"
+  },
+  {
+    "_id": 10,
+    "name": "Infrastructure",
+    "description": "Cloud and IT infrastructure",
+    "color_hex": "#f97316",
+    "created_at": "2025-11-28T10:40:00Z"
+  }
+]

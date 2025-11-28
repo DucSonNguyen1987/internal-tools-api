@@ -1,4 +1,5 @@
 const Category = require('../models/Category');
+const Tool = require('../models/Tool');
 
 
 // Get Toutes les categories
@@ -75,3 +76,41 @@ exports.deleteCategory = async (req, res) => {
 };
 
 
+// GET Récupérer tous les outils d’une catégorie donnée.
+
+exports.getToolsByCategory = async (req,res) => {
+    try{
+        const {id} = req.params;
+        const tools = await Tool.find({category: id}).populate('category');
+        res.json(tools);
+    } catch(err) {
+        res.status(400).json({error: err.message});
+    }
+};
+
+
+// GET Récupère les stats de chaque catégorie
+
+exports.getCategoryStats = async(req,res) => {
+    try {
+        const {id} = req.params;
+        const stats = await Tool.aggragate([
+            {$match : {category: new mongoose.Types.OjectId(id)}},
+            {
+                $group : {
+                    _id: "$category",
+                    totalTools : {$sum : 1},
+                    activeTools : {
+                        $sum : {
+                            $cond : [{$eq: ["$status", "active"]}, 1,0]
+                        }
+                    },
+                    totalCost : { $sum : "$cost"}
+                }
+            }
+        ]);
+        res.json(stats[0] || {totalTools: 0, activeTools: 0, totalCost: 0});
+    } catch (err) {
+        res.status(400).json({error : err.message});
+    }
+};

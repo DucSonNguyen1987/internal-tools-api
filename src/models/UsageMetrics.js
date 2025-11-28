@@ -7,4 +7,4 @@ const usageMetricSchema = new mongoose.Schema({
   cost: { type: Number, default: 0 }
 }, { timestamps: true });
 
-module.exports = mongoose.model('UsageMetric', usageMetricSchema);
+module.exports = mongoose.models.UsageMetric || mongoose.model('UsageMetric', usageMetricSchema);

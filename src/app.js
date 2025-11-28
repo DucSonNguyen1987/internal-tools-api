@@ -18,4 +18,7 @@ app.use('/api/metrics', usageMetricsRoutes);
 const categoriesRoutes = require('./routes/categories');
 app.use('/api/categories', categoriesRoutes);
 
+const usersRouter = require('./routes/users');
+app.use('/api/users', usersRouter);
+
 module.exports = app;

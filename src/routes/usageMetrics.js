@@ -9,4 +9,7 @@ router.post('/', usageMetricsController.createMetric);             // POST crée
 router.put('/:id', usageMetricsController.updateMetric);           // PUT mettre à jour une métrique
 router.delete('/:id', usageMetricsController.deleteMetric);        // DELETE supprimer une métrique
 
+router.get('/summary', usageMetricsController.getMetricsSummary);  // GET résumé des métriques
+
+
 module.exports = router;

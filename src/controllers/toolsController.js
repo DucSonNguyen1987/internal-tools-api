@@ -1,4 +1,6 @@
 const Tool = require('../models/Tool');
+const UsageMetrics = require('../models/UsageMetrics');
+const UsageMetric = require('../models/UsageMetrics');
 
 
 // GET all tools
@@ -99,6 +101,70 @@ exports.paginateTools = async (req, res) => {
     res.status(400).json({error : err.message});
   }
 };
+
+
+// GET Récupérer la catégorie d’un outil.
+
+exports.getCategoryOfTool = async (req,res) => {
+  try {
+    const {id} = req.params;
+    const tool = await Tool.findById(id).populate('category');
+    if (!tool){
+      return res.status(404).json({error: "Outil non trouvé"});
+    }
+    res.json(tool.category);
+  } catch (err) {
+    res.status(400).json({error : err.message});
+  }
+};
+
+
+// GET Résumé des outils
+exports.getToolsSummary = async (req,res) => {
+  try {
+    const activeTools = await Tool.countDocuments({status : 'active'});
+    const inactiveTools = await Tool.countDocuments({status: 'inactive'});
+    
+    const totalCost = await Tool.aggregate ([
+      {$group: {_id: null, sum : {$sum : "$cost"}}}
+    ]);
+
+    res.json({
+      activeTools,
+      inactiveTools,
+      totalCost : totalCost[0]?.sum || 0
+    });
+  } catch (err) {
+    res.status(500).json({error: err.message})
+  }
+};
+
+// GET coût total et moyenne des utilisateurs actifs pour un outil donné.
+
+exports.getToolStats = async (req, res) => {
+    try {
+        const {id} = req.params;
+        const stats = await UsageMetric.aggregate([
+          {$match : {tool : new mongoose.Types.ObjectId(id)}},
+          {
+            $group : {
+              _id: "$tool",
+              totalCost : { $sum : "$cost"},
+              avgUsers : { $avg : "$activeUsers"}
+            }
+          }
+        ]);
+        res.json(stats[0] || {totalCost : 0, avgUsers: 0});
+    } catch (err) {
+      res.status(400).json({error: err.message})
+    }
+};
+
+
+
+
+
+
 
 
 

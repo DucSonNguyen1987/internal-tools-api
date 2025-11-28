@@ -68,3 +68,32 @@ exports.deleteMetric = async (req, res) => {
     res.status(400).json({ error: err.message });
   }
 };
+
+
+// GET Récupère les stats globales
+
+exports.getMetricsSummary = async( req , res ) => {
+    try {
+        const stats = await UsageMetric.aggregate([
+            {
+                $group : {
+                    _id : null,
+                    totalCost: { $sum: "$cost"},
+                    avgUsers : {$avg : "activeUsers"},
+                    maxUsers: {$max: "$activeUsers"},
+                    minUsers : {$min: "$activeusers"},
+                    totalRecords : {$sum : 1}
+                }
+            }
+        ]);
+        res.json(stats[0] || {
+            totalCost: 0,
+            avgUsers: 0,
+            maxUsers: 0,
+            minUsers: 0,
+            totalRecords: 0
+        });
+    } catch (err) {
+        res.status(500).json({error: err.message})
+    }
+};
