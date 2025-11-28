@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const toolSchema = new mongoose.Schema({
+  _id: { type: Number, required: true },
   name: { type: String, required: true, unique: true },
   description: String,
   vendor: String,

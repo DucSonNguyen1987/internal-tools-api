@@ -16,17 +16,28 @@ exports.getTools = async (req, res) => {
 
 // GET byId
 
-exports.getToolById = async (req,res) => {
+exports.getToolById = async (req, res, next) => {
   try {
-  const tool = await Tool.findById(req.params.id);
-  if(!tool){
-    return res.status(404).json ({error: "Outil non trouvé"});
+    const raw = req.params.id;
+
+    let tool;
+    if (!Number.isNaN(Number(raw))) {
+      tool = await Tool.findById(Number(raw));
+    } else {
+      tool = await Tool.findOne({ name: raw });
+    }
+
+    if (!tool) {
+      return res.status(404).json({ success: false, message: 'Tool non trouvé' });
+    }
+
+    res.json(tool);
+  } catch (err) {
+    next(err);
   }
-  res.json(tool);
-} catch (err){
-res.status(400).json({error: err.message});
-}
 };
+
+
 
 // POST nouveau tool
 exports.createTool = async (req, res) => {

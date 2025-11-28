@@ -13,13 +13,29 @@ exports.getUsers = async (req, res, next) => {
 // GET user by ID
 exports.getUserById = async (req, res, next) => {
   try {
-    const user = await User.findById(req.params.id);
-    if (!user) return res.status(404).json({ message: 'User not found' });
+    const raw = req.params.id;
+
+    let user;
+    // Cas 1 : identifiant numérique
+    if (!Number.isNaN(Number(raw))) {
+      user = await User.findById(Number(raw));
+    } 
+    // Cas 2 : identifiant textuel → recherche par name
+    else {
+      user = await User.findOne({ name: raw });
+    }
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User non trouvé' });
+    }
+
     res.json(user);
   } catch (err) {
     next(err);
   }
 };
+
+
 
 // POST create user
 exports.createUser = async (req, res, next) => {

@@ -1,0 +1,358 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Internal Tools API",
+    "version": "1.0.0",
+    "description": "API interne de gestion des utilisateurs, outils SaaS et catégories"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api"
+    }
+  ],
+  "paths": {
+    "/users": {
+      "get": {
+        "summary": "Lister tous les utilisateurs",
+        "responses": {
+          "200": { "description": "Liste des utilisateurs" }
+        }
+      },
+      "post": {
+        "summary": "Créer un utilisateur",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "_id": { "type": "integer" },
+                  "name": { "type": "string" },
+                  "email": { "type": "string" },
+                  "department": { "type": "string" },
+                  "role": { "type": "string", "enum": ["employee", "manager", "admin"] },
+                  "status": { "type": "string", "enum": ["active", "inactive"] },
+                  "hire_date": { "type": "string", "format": "date-time" }
+                },
+                "required": ["_id", "name", "email", "department"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Utilisateur créé" }
+        }
+      }
+    },
+    "/users/{id}": {
+      "get": {
+        "summary": "Récupérer un utilisateur par ID ou par nom",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                { "type": "integer" },
+                { "type": "string" }
+              ]
+            },
+            "description": "Identifiant numérique (_id) ou nom (name)"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Utilisateur trouvé" },
+          "404": { "description": "Utilisateur non trouvé" }
+        }
+      },
+      "put": {
+        "summary": "Mettre à jour un utilisateur",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                { "type": "integer" },
+                { "type": "string" }
+              ]
+            },
+            "description": "Identifiant numérique (_id) ou nom (name)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "department": { "type": "string" },
+                  "role": { "type": "string" },
+                  "status": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Utilisateur mis à jour" },
+          "404": { "description": "Utilisateur non trouvé" }
+        }
+      },
+      "delete": {
+        "summary": "Supprimer un utilisateur",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                { "type": "integer" },
+                { "type": "string" }
+              ]
+            },
+            "description": "Identifiant numérique (_id) ou nom (name)"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Utilisateur supprimé" },
+          "404": { "description": "Utilisateur non trouvé" }
+        }
+      }
+    },
+
+    "/tools": {
+      "get": {
+        "summary": "Lister tous les outils",
+        "responses": {
+          "200": { "description": "Liste des outils" }
+        }
+      },
+      "post": {
+        "summary": "Créer un outil",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "_id": { "type": "integer" },
+                  "name": { "type": "string" },
+                  "description": { "type": "string" },
+                  "vendor": { "type": "string" },
+                  "website_url": { "type": "string" },
+                  "category": { "type": "string" },
+                  "monthly_cost": { "type": "string" },
+                  "active_users_count": { "type": "integer" },
+                  "owner_department": { "type": "string" },
+                  "status": { "type": "string", "enum": ["active", "inactive"] }
+                },
+                "required": ["_id", "name", "vendor", "category"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Outil créé" }
+        }
+      }
+    },
+    "/tools/{id}": {
+      "get": {
+        "summary": "Récupérer un outil par ID ou par nom",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                { "type": "integer" },
+                { "type": "string" }
+              ]
+            },
+            "description": "Identifiant numérique (_id) ou nom (name)"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Outil trouvé" },
+          "404": { "description": "Outil non trouvé" }
+        }
+      },
+      "put": {
+        "summary": "Mettre à jour un outil",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                { "type": "integer" },
+                { "type": "string" }
+              ]
+            },
+            "description": "Identifiant numérique (_id) ou nom (name)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "description": { "type": "string" },
+                  "status": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Outil mis à jour" },
+          "404": { "description": "Outil non trouvé" }
+        }
+      },
+      "delete": {
+        "summary": "Supprimer un outil",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                { "type": "integer" },
+                { "type": "string" }
+              ]
+            },
+            "description": "Identifiant numérique (_id) ou nom (name)"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Outil supprimé" },
+          "404": { "description": "Outil non trouvé" }
+        }
+      }
+    },
+
+    "/categories": {
+      "get": {
+        "summary": "Lister toutes les catégories",
+        "responses": {
+          "200": { "description": "Liste des catégories" }
+        }
+      },
+      "post": {
+        "summary": "Créer une catégorie",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "_id": { "type": "integer" },
+                  "name": { "type": "string" },
+                  "description": { "type": "string" }
+                },
+                "required": ["_id", "name"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Catégorie créée" }
+        }
+      }
+    },
+        "/categories/{id}": {
+      "get": {
+        "summary": "Récupérer une catégorie par ID ou par nom",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                { "type": "integer" },
+                { "type": "string" }
+              ]
+            },
+            "description": "Identifiant numérique (_id) ou nom (name)"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Catégorie trouvée" },
+          "404": { "description": "Catégorie non trouvée" }
+        }
+      },
+      "put": {
+        "summary": "Mettre à jour une catégorie",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                { "type": "integer" },
+                { "type": "string" }
+              ]
+            },
+            "description": "Identifiant numérique (_id) ou nom (name)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "description": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Catégorie mise à jour" },
+          "404": { "description": "Catégorie non trouvée" }
+        }
+      },
+      "delete": {
+        "summary": "Supprimer une catégorie",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "oneOf": [
+                { "type": "integer" },
+                { "type": "string" }
+              ]
+            },
+            "description": "Identifiant numérique (_id) ou nom (name)"
+          }
+        ],
+        "responses": {
+          "200": { "description": "Catégorie supprimée" },
+          "404": { "description": "Catégorie non trouvée" }
+        }
+      }
+    }
+  }
+}

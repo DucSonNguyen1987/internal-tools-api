@@ -17,17 +17,28 @@ exports.getCategories = async(req,res) => {
 
 // GET byId
 
-exports.getCategoryById = async (req, res) => {
-    try {
-        const category = await Category.findById(req.params.id);
-        if (!category){
-            return res.status(404).json ({error: "Catégorie non trouvée"});
-        }
-        res.json(category);
-    } catch (err){
-        res.status(400).json({error: err.message});
+exports.getCategoryById = async (req, res, next) => {
+  try {
+    const raw = req.params.id;
+
+    let category;
+    if (!Number.isNaN(Number(raw))) {
+      category = await Category.findById(Number(raw));
+    } else {
+      category = await Category.findOne({ name: raw });
     }
+
+    if (!category) {
+      return res.status(404).json({ success: false, message: 'Categorie non trouvée' });
+    }
+
+    res.json(category);
+  } catch (err) {
+    next(err);
+  }
 };
+
+
 
 
 // POST nouvelle catégorie
