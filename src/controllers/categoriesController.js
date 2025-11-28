@@ -1,127 +1,87 @@
-const Category = require('../models/Category');
-const Tool = require('../models/Tool');
+const categoryService = require('../services/categoryService');
 
-
-// Get Toutes les categories
-
-exports.getCategories = async(req,res) => {
-    try {
-        const categories = await Category.find();
-        res.json(categories);
-        
-    } catch (err){
-        res.status(500).json({error: err.message});
-    }
+// GET all categories
+exports.getCategories = async (req, res, next) => {
+  try {
+    const { page, limit } = req.query;
+    const result = await categoryService.getCategories({ page, limit });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
 };
 
-
-// GET byId
-
+// GET by ID or name
 exports.getCategoryById = async (req, res, next) => {
   try {
-    const raw = req.params.id;
-
-    let category;
-    if (!Number.isNaN(Number(raw))) {
-      category = await Category.findById(Number(raw));
-    } else {
-      category = await Category.findOne({ name: raw });
-    }
-
-    if (!category) {
-      return res.status(404).json({ success: false, message: 'Categorie non trouvée' });
-    }
-
+    const category = await categoryService.getCategoryByIdOrName(req.params.id);
+    if (!category) return res.status(404).json({ error: 'Category not found' });
     res.json(category);
   } catch (err) {
     next(err);
   }
 };
 
-
-
-
-// POST nouvelle catégorie
-
-exports.createCategory = async(req,res)=>{
-    try {
-        const category = new Category(req.body);
-        await category.save();
-        res.status(201).json(category);
-        res.json({message: "Catégorie créée avec succès"});
-    } catch (err){
-        res.status(400).json({error: err.message});
-    }
+// POST new category
+exports.createCategory = async (req, res, next) => {
+  try {
+    const category = await categoryService.createCategory(req.body);
+    res.status(201).json(category);
+  } catch (err) {
+    next(err);
+  }
 };
 
-// PUT MAJ catégorie
-exports.updateCategory = async (req,res) => {
-    try {
-        const updatedCategory = await Category.findByIdAndUpdate(
-            req.params.id,
-            req.body,
-            {new: true, runValidators: true} // new => retourne le doc mis à jour
-        )
-        if (!updatedCategory){
-            return res.status(404).json({error: "Categorie non trouvée"});
-        }
-         res.json({message: "Catégorie mis à jour avec succès"})
-        res.json(updatedCategory);
-       
-    } catch (err) {
-        res.status(400).json({error : err.message});
-    }
+// PUT update category
+exports.updateCategory = async (req, res, next) => {
+  try {
+    const category = await categoryService.updateCategory(req.params.id, req.body);
+    if (!category) return res.status(404).json({ error: 'Category not found' });
+    res.json(category);
+  } catch (err) {
+    next(err);
+  }
 };
 
-// DELETE Supprimer une catégorie
-exports.deleteCategory = async (req, res) => {
-    try {
-        const deledCategory = await Category.findByIdAndDelete(req.params.id);
-        if (!deletedCategory){
-            return res.status(404).json({error : "Categorie non trouvée"});
-        }
-        res.json({message: "Catégorie supprimée avec succès"})
-    } catch (err){
-        res.status(400).json({error : err.message});
-    }
+// DELETE category
+exports.deleteCategory = async (req, res, next) => {
+  try {
+    const category = await categoryService.deleteCategory(req.params.id);
+    if (!category) return res.status(404).json({ error: 'Category not found' });
+    res.json({ message: 'Category deleted successfully' });
+  } catch (err) {
+    next(err);
+  }
 };
 
-
-// GET Récupérer tous les outils d’une catégorie donnée.
-
-exports.getToolsByCategory = async (req,res) => {
-    try{
-        const {id} = req.params;
-        const tools = await Tool.find({category: id}).populate('category');
-        res.json(tools);
-    } catch(err) {
-        res.status(400).json({error: err.message});
-    }
+// SUMMARY
+exports.getCategoriesSummary = async (req, res, next) => {
+  try {
+    const total = await categoryService.countCategories();
+    res.json({ total });
+  } catch (err) {
+    next(err);
+  }
 };
 
+// FILTER
+exports.filterCategories = async (req, res, next) => {
+  try {
+    const { name } = req.query;
+    const category = await categoryService.getCategoryByIdOrName(name);
+    res.json(category ? [category] : []);
+  } catch (err) {
+    next(err);
+  }
+};
 
-// GET Récupère les stats de chaque catégorie
-
-exports.getCategoryStats = async(req,res) => {
-    try {
-        const {id} = req.params;
-        const stats = await Tool.aggragate([
-            {$match : {category: new mongoose.Types.OjectId(id)}},
-            {
-                $group : {
-                    _id: "$category",
-                    totalTools : {$sum : 1},
-                    activeTools : {
-                        $sum : {
-                            $cond : [{$eq: ["$status", "active"]}, 1,0]
-                        }
-                    },
-                    totalCost : { $sum : "$cost"}
-                }
-            }
-        ]);
-        res.json(stats[0] || {totalTools: 0, activeTools: 0, totalCost: 0});
-    } catch (err) {
-        res.status(400).json({error : err.message});
-    }
+// PAGINATE
+exports.paginateCategories = async (req, res, next) => {
+  try {
+    const { page, limit } = req.query;
+    const result = await categoryService.getCategories({ page, limit });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
 };

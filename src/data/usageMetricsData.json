@@ -1,0 +1,32 @@
+[
+  {
+    "tool_name": "Slack",
+    "date": "2025-11-28T15:50:00Z",
+    "activeUsers": 20,
+    "cost": 160.00
+  },
+  {
+    "tool_name": "Zoom",
+    "date": "2025-11-28T15:51:00Z",
+    "activeUsers": 15,
+    "cost": 224.85
+  },
+  {
+    "tool_name": "GitHub",
+    "date": "2025-11-28T15:52:00Z",
+    "activeUsers": 10,
+    "cost": 210.00
+  },
+  {
+    "tool_name": "Figma",
+    "date": "2025-11-28T15:53:00Z",
+    "activeUsers": 4,
+    "cost": 48.00
+  },
+  {
+    "tool_name": "Google Workspace",
+    "date": "2025-11-28T15:54:00Z",
+    "activeUsers": 25,
+    "cost": 150.00
+  }
+]

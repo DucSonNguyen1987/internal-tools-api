@@ -1,99 +1,89 @@
-const UsageMetric = require('../models/UsageMetrics');
+const usageMetricsService = require('../services/usageMetricsService');
 
-// GET TOUTES LES METRIQUES
-
-exports.getMetrics = async (req, res) => {
-    try {
-        const metrics = await UsageMetric.find().populate('tool');
-        res.json(metrics);
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-};
-
-
-// GET metriques par outil (ToolId)
-
-exports.getMetricsByTool = async (req, res) => {
-    try {
-        const { toolId } = req.params;
-        const metrics = await UsageMetric.find({ tool: toolId }).populate('tool');
-        res.json(metrics)
-    } catch (err) {
-        res.status(400).json({ error: err.message });
-    }
-};
-
-
-// POST Créer une nouvelle métrique
-
-exports.createMetric = async (req, res) => {
-    try {
-
-        const metric = new UsageMetric(req.body);
-        await metric.save();
-        res.sjon({ message: "Métrique créée avec succès" })
-        res.status(201).json(metric)
-    } catch (err) {
-        res.status(400).json({ error: err.message })
-    }
-};
-
-// PUT MAJ une métrique
-
-exports.updateMetric = async (req, res) => {
-    try {
-        const { id } = req.params;
-        const updatedMetric = await UsageMetric.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
-        if (!updatedMetric) {
-            return res.status(404).json({ error: "Métrique non trouvée" });
-        }
-        res.json({ message: "Métrique créée avec succès" });
-        res.json(updatedMetric);
-    } catch (err) {
-        res.status(400).json({ error: err.message });
-    }
-}
-
-//  DELETE supprimer une métrique
-exports.deleteMetric = async (req, res) => {
+// GET all usage metrics
+exports.getUsageMetrics = async (req, res, next) => {
   try {
-    const { id } = req.params;
-    const deletedMetric = await UsageMetric.findByIdAndDelete(id);
-    if (!deletedMetric) {
-      return res.status(404).json({ error: "Métrique non trouvée" });
-    }
-    res.json({ message: "Métrique supprimée avec succès" });
+    const { page, limit, tool } = req.query;
+    const filters = { tool };
+    const result = await usageMetricsService.getUsageMetrics({ page, limit, filters });
+    res.json(result);
   } catch (err) {
-    res.status(400).json({ error: err.message });
+    next(err);
   }
 };
 
+// GET by ID
+exports.getUsageMetricById = async (req, res, next) => {
+  try {
+    const metric = await usageMetricsService.getUsageMetricById(req.params.id);
+    if (!metric) return res.status(404).json({ error: 'Usage metric not found' });
+    res.json(metric);
+  } catch (err) {
+    next(err);
+  }
+};
 
-// GET Récupère les stats globales
+// POST new usage metric
+exports.createUsageMetric = async (req, res, next) => {
+  try {
+    const metric = await usageMetricsService.createUsageMetric(req.body);
+    res.status(201).json(metric);
+  } catch (err) {
+    next(err);
+  }
+};
 
-exports.getMetricsSummary = async( req , res ) => {
-    try {
-        const stats = await UsageMetric.aggregate([
-            {
-                $group : {
-                    _id : null,
-                    totalCost: { $sum: "$cost"},
-                    avgUsers : {$avg : "activeUsers"},
-                    maxUsers: {$max: "$activeUsers"},
-                    minUsers : {$min: "$activeusers"},
-                    totalRecords : {$sum : 1}
-                }
-            }
-        ]);
-        res.json(stats[0] || {
-            totalCost: 0,
-            avgUsers: 0,
-            maxUsers: 0,
-            minUsers: 0,
-            totalRecords: 0
-        });
-    } catch (err) {
-        res.status(500).json({error: err.message})
-    }
+// PUT update usage metric
+exports.updateUsageMetric = async (req, res, next) => {
+  try {
+    const metric = await usageMetricsService.updateUsageMetric(req.params.id, req.body);
+    if (!metric) return res.status(404).json({ error: 'Usage metric not found' });
+    res.json(metric);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// DELETE usage metric
+exports.deleteUsageMetric = async (req, res, next) => {
+  try {
+    const metric = await usageMetricsService.deleteUsageMetric(req.params.id);
+    if (!metric) return res.status(404).json({ error: 'Usage metric not found' });
+    res.json({ message: 'Usage metric deleted successfully' });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// SUMMARY
+exports.getUsageSummary = async (req, res, next) => {
+  try {
+    const summary = await usageMetricsService.getUsageSummary();
+    res.json(summary[0] || { totalSessions: 0, avgSessionMinutes: 0 });
+  } catch (err) {
+    next(err);
+  }
+};
+
+// FILTER
+exports.filterUsageMetrics = async (req, res, next) => {
+  try {
+    const { tool } = req.query;
+    const filters = { tool };
+    const result = await usageMetricsService.getUsageMetrics({ filters });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+// PAGINATE
+exports.paginateUsageMetrics = async (req, res, next) => {
+  try {
+    const { page, limit } = req.query;
+    const result = await usageMetricsService.getUsageMetrics({ page, limit });
+    res.json(result);
+  } catch (err) {
+    next(err);
+  }
 };

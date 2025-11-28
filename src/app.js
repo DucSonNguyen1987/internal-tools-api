@@ -21,7 +21,7 @@ const usersRouter = require('./routes/users');
 
 
 app.use('/api/tools', toolsRoutes);
-app.use('/api/metrics', usageMetricsRoutes);
+app.use('/api/usage-metrics', usageMetricsRoutes);
 app.use('/api/categories', categoriesRoutes);
 app.use('/api/users', usersRouter);
 app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
