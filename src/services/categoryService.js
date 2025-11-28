@@ -1,35 +1,37 @@
+const mongoose = require('mongoose');
 const Category = require('../models/Category');
 
-exports.getCategories = async ({ page = 1, limit = 10 }) => {
-  const skip = (page - 1) * limit;
-  const categories = await Category.find().skip(skip).limit(limit);
-  const total = await Category.countDocuments();
-  return { data: categories, total, page, pages: Math.ceil(total / limit) };
+// Service : récupérer toutes les catégories
+exports.getCategories = async () => {
+  return await Category.find();
 };
 
-exports.getCategoryByIdOrName = async (idOrName) => {
-  if (!Number.isNaN(Number(idOrName))) return await Category.findById(Number(idOrName));
-  return await Category.findOne({ name: idOrName });
+// Service : récupérer une catégorie par ID
+exports.getCategoryById = async (id) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) throw new Error("Invalid category ID");
+  return await Category.findById(id);
 };
 
+// Service : créer une catégorie
 exports.createCategory = async (data) => {
-  const category = new Category({ ...data });
-  return await category.save();
+  if (!data.name) throw new Error("Category name is required");
+
+  const existing = await Category.findOne({ name: data.name });
+  if (existing) throw new Error("Category already exists");
+
+  const newCategory = new Category(data);
+  await newCategory.save();
+  return newCategory;
 };
 
-exports.updateCategory = async (idOrName, data) => {
-  if (!Number.isNaN(Number(idOrName))) return await Category.findByIdAndUpdate(Number(idOrName), data, { new: true });
-  return await Category.findOneAndUpdate({ name: idOrName }, data, { new: true });
+// Service : mise à jour catégorie
+exports.updateCategory = async (id, updates) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) throw new Error("Invalid category ID");
+  return await Category.findByIdAndUpdate(id, updates, { new: true, runValidators: true });
 };
 
-exports.deleteCategory = async (idOrName) => {
-  if (!Number.isNaN(Number(idOrName))) return await Category.findByIdAndDelete(Number(idOrName));
-  return await Category.findOneAndDelete({ name: idOrName });
-};
-
-/**
- * Compter le nombre total de catégories
- */
-exports.countCategories = async () => {
-  return await Category.countDocuments();
+// Service : suppression catégorie
+exports.deleteCategory = async (id) => {
+  if (!mongoose.Types.ObjectId.isValid(id)) throw new Error("Invalid category ID");
+  return await Category.findByIdAndDelete(id);
 };

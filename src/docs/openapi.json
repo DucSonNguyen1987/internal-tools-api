@@ -3,132 +3,167 @@
   "info": {
     "title": "Internal Tools API",
     "version": "1.0.0",
-    "description": "API interne de gestion des utilisateurs, outils SaaS et catégories"
+    "description": "API REST pour la gestion des outils SaaS internes"
   },
   "servers": [
-    {
-      "url": "http://localhost:3000/api"
-    }
+    { "url": "http://localhost:3000/api" }
   ],
   "paths": {
-    "/users": {
+    "/tools": {
       "get": {
-        "summary": "Lister tous les utilisateurs",
+        "summary": "Lister les outils avec filtres/pagination",
         "parameters": [
-          { "name": "page", "in": "query", "schema": { "type": "integer" } },
-          { "name": "limit", "in": "query", "schema": { "type": "integer" } },
           { "name": "department", "in": "query", "schema": { "type": "string" } },
-          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["active", "inactive"] } }
+          { "name": "status", "in": "query", "schema": { "type": "string", "enum": ["active","deprecated","trial"] } },
+          { "name": "min_cost", "in": "query", "schema": { "type": "number" } },
+          { "name": "max_cost", "in": "query", "schema": { "type": "number" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer" } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer" } }
         ],
-        "responses": { "200": { "description": "Liste des utilisateurs avec pagination et filtres" } }
+        "responses": {
+          "200": {
+            "description": "Liste des outils",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ToolListResponse" }
+              }
+            }
+          }
+        }
       },
       "post": {
-        "summary": "Créer un utilisateur",
+        "summary": "Créer un nouvel outil",
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "_id": { "type": "integer" },
-                  "name": { "type": "string" },
-                  "email": { "type": "string" },
-                  "department": { "type": "string" },
-                  "role": { "type": "string", "enum": ["employee", "manager", "admin"] },
-                  "status": { "type": "string", "enum": ["active", "inactive"] },
-                  "hire_date": { "type": "string", "format": "date-time" }
-                },
-                "required": ["_id", "name", "email", "department"]
-              }
+              "schema": { "$ref": "#/components/schemas/ToolCreate" }
             }
           }
         },
-        "responses": { "201": { "description": "Utilisateur créé" } }
+        "responses": {
+          "201": { "description": "Outil créé", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/Tool" } } } },
+          "400": { "description": "Validation échouée" }
+        }
       }
-    },
-    "/users/summary": {
-      "get": {
-        "summary": "Résumé des utilisateurs (actifs/inactifs)",
-        "responses": { "200": { "description": "Résumé des utilisateurs" } }
-      }
-    },
-    "/users/filter": {
-      "get": {
-        "summary": "Filtrer les utilisateurs par département ou statut",
-        "responses": { "200": { "description": "Liste filtrée" } }
-      }
-    },
-    "/users/paginate": {
-      "get": {
-        "summary": "Pagination des utilisateurs",
-        "responses": { "200": { "description": "Liste paginée" } }
-      }
-    },
-    "/users/{id}": {
-      "get": {
-        "summary": "Récupérer un utilisateur par ID ou par nom",
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": { "oneOf": [{ "type": "integer" }, { "type": "string" }] },
-            "description": "Identifiant numérique (_id) ou nom (name)"
-          }
-        ],
-        "responses": { "200": { "description": "Utilisateur trouvé" }, "404": { "description": "Utilisateur non trouvé" } }
-      },
-      "put": { "summary": "Mettre à jour un utilisateur", "responses": { "200": { "description": "Utilisateur mis à jour" }, "404": { "description": "Utilisateur non trouvé" } } },
-      "delete": { "summary": "Supprimer un utilisateur", "responses": { "200": { "description": "Utilisateur supprimé" }, "404": { "description": "Utilisateur non trouvé" } } }
-    },
-
-    "/tools": {
-      "get": { "summary": "Lister tous les outils", "responses": { "200": { "description": "Liste des outils" } } },
-      "post": { "summary": "Créer un outil", "responses": { "201": { "description": "Outil créé" } } }
     },
     "/tools/{id}": {
-      "get": { "summary": "Récupérer un outil par ID ou par nom", "responses": { "200": { "description": "Outil trouvé" }, "404": { "description": "Outil non trouvé" } } },
-      "put": { "summary": "Mettre à jour un outil", "responses": { "200": { "description": "Outil mis à jour" }, "404": { "description": "Outil non trouvé" } } },
-      "delete": { "summary": "Supprimer un outil", "responses": { "200": { "description": "Outil supprimé" }, "404": { "description": "Outil non trouvé" } } }
+      "get": {
+        "summary": "Obtenir le détail d’un outil",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Détail outil", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ToolDetail" } } } },
+          "404": { "description": "Outil non trouvé" }
+        }
+      },
+      "put": {
+        "summary": "Mettre à jour un outil",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ToolUpdate" } } }
+        },
+        "responses": {
+          "200": { "description": "Outil mis à jour" },
+          "404": { "description": "Outil non trouvé" }
+        }
+      },
+      "delete": {
+        "summary": "Supprimer un outil",
+        "parameters": [
+          { "name": "id", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Outil supprimé" },
+          "404": { "description": "Outil non trouvé" }
+        }
+      }
     },
-
+    "/users": {
+      "get": { "summary": "Lister les utilisateurs", "responses": { "200": { "description": "Liste des utilisateurs" } } },
+      "post": { "summary": "Créer un utilisateur", "responses": { "201": { "description": "Utilisateur créé" } } }
+    },
+    "/users/{id}": {
+      "get": { "summary": "Obtenir un utilisateur", "responses": { "200": { "description": "Utilisateur trouvé" }, "404": { "description": "Non trouvé" } } },
+      "put": { "summary": "Mettre à jour un utilisateur", "responses": { "200": { "description": "Utilisateur mis à jour" } } },
+      "delete": { "summary": "Supprimer un utilisateur", "responses": { "200": { "description": "Utilisateur supprimé" } } }
+    },
     "/categories": {
-      "get": { "summary": "Lister toutes les catégories", "responses": { "200": { "description": "Liste des catégories" } } },
+      "get": { "summary": "Lister les catégories", "responses": { "200": { "description": "Liste des catégories" } } },
       "post": { "summary": "Créer une catégorie", "responses": { "201": { "description": "Catégorie créée" } } }
     },
-    "/categories/summary": {
-      "get": { "summary": "Résumé des catégories (nombre total)", "responses": { "200": { "description": "Résumé des catégories" } } }
-    },
-    "/categories/filter": {
-      "get": { "summary": "Filtrer les catégories par nom", "responses": { "200": { "description": "Liste filtrée" } } }
-    },
-    "/categories/paginate": {
-      "get": { "summary": "Pagination des catégories", "responses": { "200": { "description": "Liste paginée" } } }
-    },
     "/categories/{id}": {
-      "get": { "summary": "Récupérer une catégorie par ID ou par nom", "responses": { "200": { "description": "Catégorie trouvée" }, "404": { "description": "Catégorie non trouvée" } } },
-      "put": { "summary": "Mettre à jour une catégorie", "responses": { "200": { "description": "Catégorie mise à jour" }, "404": { "description": "Catégorie non trouvée" } } },
-      "delete": { "summary": "Supprimer une catégorie", "responses": { "200": { "description": "Catégorie supprimée" }, "404": { "description": "Catégorie non trouvée" } } }
+      "get": { "summary": "Obtenir une catégorie", "responses": { "200": { "description": "Catégorie trouvée" }, "404": { "description": "Non trouvée" } } },
+      "put": { "summary": "Mettre à jour une catégorie", "responses": { "200": { "description": "Catégorie mise à jour" } } },
+      "delete": { "summary": "Supprimer une catégorie", "responses": { "200": { "description": "Catégorie supprimée" } } }
     },
-
-    "/usage-metrics": {
-      "get": { "summary": "Lister toutes les métriques d’usage", "responses": { "200": { "description": "Liste des métriques" } } },
-      "post": { "summary": "Créer une métrique d’usage", "responses": { "201": { "description": "Métrique créée" } } }
+    "/metrics": {
+      "get": { "summary": "Lister les métriques d’usage", "responses": { "200": { "description": "Liste des métriques" } } },
+      "post": { "summary": "Créer une métrique", "responses": { "201": { "description": "Métrique créée" } } }
     },
-    "/usage-metrics/summary": {
-      "get": { "summary": "Résumé des métriques (sessions totales, durée moyenne)", "responses": { "200": { "description": "Résumé des métriques" } } }
-    },
-    "/usage-metrics/filter": {
-      "get": { "summary": "Filtrer les métriques par outil", "responses": { "200": { "description": "Liste filtrée" } } }
-    },
-    "/usage-metrics/paginate": {
-      "get": { "summary": "Pagination des métriques", "responses": { "200": { "description": "Liste paginée" } } }
-    },
-    "/usage-metrics/{id}": {
-      "get": { "summary": "Récupérer une métrique par ID", "responses": { "200": { "description": "Métrique trouvée" }, "404": { "description": "Métrique non trouvée" } } },
-      "put": { "summary": "Mettre à jour une métrique", "responses": { "200": { "description": "Métrique mise à jour" }, "404": { "description": "Métrique non trouvée" } } },
-      "delete": { "summary": "Supprimer une métrique", "responses": { "200": { "description": "Métrique supprimée" }, "404": { "description": "Métrique non trouvée" } } }
+    "/metrics/{id}": {
+      "get": { "summary": "Obtenir une métrique", "responses": { "200": { "description": "Métrique trouvée" }, "404": { "description": "Non trouvée" } } },
+      "put": { "summary": "Mettre à jour une métrique", "responses": { "200": { "description": "Métrique mise à jour" } } },
+      "delete": { "summary": "Supprimer une métrique", "responses": { "200": { "description": "Métrique supprimée" } } }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Tool": {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "vendor": { "type": "string" },
+          "category": { "type": "string" },
+          "cost": { "type": "number" },
+          "status": { "type": "string" },
+          "owner_department": { "type": "string" }
+        }
+      },
+      "ToolCreate": {
+        "type": "object",
+        "required": ["name","vendor","category_id","cost","owner_department"],
+        "properties": {
+          "name": { "type": "string" },
+          "vendor": { "type": "string" },
+          "category_id": { "type": "string" },
+          "cost": { "type": "number" },
+          "owner_department": { "type": "string" }
+        }
+      },
+      "ToolUpdate": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "vendor": { "type": "string" },
+          "cost": { "type": "number" },
+          "status": { "type": "string", "enum": ["active","deprecated","trial"] }
+        }
+      },
+      "ToolDetail": {
+        "allOf": [{ "$ref": "#/components/schemas/Tool" }],
+        "properties": {
+          "total_monthly_cost": { "type": "number" },
+          "usage_metrics": {
+            "type": "object",
+            "properties": {
+              "last_30_days": {
+                "type": "object",
+                "properties": {
+                  "total_sessions": { "type": "integer" },
+                  "avg_active_users": { "type": "number" },
+                  "total_cost": { "type": "number" }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

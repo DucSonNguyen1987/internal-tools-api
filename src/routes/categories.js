@@ -2,10 +2,6 @@ const express = require('express');
 const router = express.Router();
 const categoriesController = require('../controllers/categoriesController');
 
-// Routes spécifiques
-router.get('/summary', categoriesController.getCategoriesSummary);
-router.get('/filter', categoriesController.filterCategories);
-router.get('/paginate', categoriesController.paginateCategories);
 
 // CRUD principal
 router.get('/', categoriesController.getCategories);

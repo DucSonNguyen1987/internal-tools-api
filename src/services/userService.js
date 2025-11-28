@@ -1,41 +1,116 @@
-const User = require('../models/User');
+const toolsService = require('../services/toolService');
 
-exports.getUsers = async ({ page = 1, limit = 10, filters = {} }) => {
-  const query = {};
-  if (filters.department) query.department = filters.department;
-  if (filters.status) query.status = filters.status;
+// GET /api/tools
+exports.getTools = async (req, res, next) => {
+  try {
+    const filters = {
+      department: req.query.department,
+      status: req.query.status,
+      min_cost: req.query.min_cost,
+      max_cost: req.query.max_cost,
+      category: req.query.category
+    };
+    const options = {
+      page: req.query.page,
+      limit: req.query.limit,
+      sort_by: req.query.sort_by,
+      order: req.query.order
+    };
 
-  const skip = (page - 1) * limit;
-  const users = await User.find(query).skip(skip).limit(limit);
-  const total = await User.countDocuments(query);
+    const { tools, total, filtered, page, limit, sort_by, order } = await toolsService.getTools(filters, options);
 
-  return { data: users, total, page, pages: Math.ceil(total / limit) };
+    const data = tools.map(tool => ({
+      id: tool._id,
+      name: tool.name,
+      description: tool.description,
+      vendor: tool.vendor,
+      category: tool.category?.name,
+      cost: tool.cost,
+      owner_department: tool.owner_department,
+      status: tool.status,
+      website_url: tool.website_url,
+      active_users_count: tool.active_users_count,
+      total_monthly_cost: tool.cost * (tool.active_users_count || 0),
+      created_at: tool.created_at,
+      updated_at: tool.updated_at
+    }));
+
+    res.json({
+      data,
+      total,
+      filtered,
+      filters_applied: filters,
+      pagination: { page: parseInt(page) || 1, limit: parseInt(limit) || 10 },
+      sort: { sort_by, order }
+    });
+  } catch (err) {
+    next(err);
+  }
 };
 
-exports.getUserByIdOrName = async (idOrName) => {
-  if (!Number.isNaN(Number(idOrName))) return await User.findById(Number(idOrName));
-  return await User.findOne({ name: idOrName });
+// GET /api/tools/:id
+exports.getToolById = async (req, res, next) => {
+  try {
+    const result = await toolsService.getToolById(req.params.id);
+    if (!result) return res.status(404).json({ error: "Tool not found" });
+
+    const { tool, usageMetrics, totalMonthlyCost } = result;
+
+    res.json({
+      id: tool._id,
+      name: tool.name,
+      description: tool.description,
+      vendor: tool.vendor,
+      website_url: tool.website_url,
+      category: tool.category?.name,
+      cost: tool.cost,
+      owner_department: tool.owner_department,
+      status: tool.status,
+      active_users_count: tool.active_users_count,
+      total_monthly_cost: totalMonthlyCost,
+      created_at: tool.created_at,
+      updated_at: tool.updated_at,
+      usage_metrics: {
+        last_30_days: {
+          total_sessions: usageMetrics.sessions,
+          avg_active_users: usageMetrics.avgUsers,
+          total_cost: usageMetrics.totalCost
+        }
+      }
+    });
+  } catch (err) {
+    next(err);
+  }
 };
 
-exports.createUser = async (data) => {
-  const user = new User({ ...data, created_at: new Date(), updated_at: new Date() });
-  return await user.save();
+// POST /api/tools
+exports.createTool = async (req, res, next) => {
+  try {
+    const newTool = await toolsService.createTool(req.body);
+    res.status(201).json({ message: "Tool created successfully", tool: newTool });
+  } catch (err) {
+    next(err);
+  }
 };
 
-exports.updateUser = async (idOrName, data) => {
-  const update = { ...data, updated_at: new Date() };
-  if (!Number.isNaN(Number(idOrName))) return await User.findByIdAndUpdate(Number(idOrName), update, { new: true });
-  return await User.findOneAndUpdate({ name: idOrName }, update, { new: true });
+// PUT /api/tools/:id
+exports.updateTool = async (req, res, next) => {
+  try {
+    const updatedTool = await toolsService.updateTool(req.params.id, req.body);
+    if (!updatedTool) return res.status(404).json({ error: "Tool not found" });
+    res.json({ message: "Tool updated successfully", tool: updatedTool });
+  } catch (err) {
+    next(err);
+  }
 };
 
-exports.deleteUser = async (idOrName) => {
-  if (!Number.isNaN(Number(idOrName))) return await User.findByIdAndDelete(Number(idOrName));
-  return await User.findOneAndDelete({ name: idOrName });
-};
-
-/**
- * Compter les utilisateurs par statut
- */
-exports.countUsersByStatus = async (status) => {
-  return await User.countDocuments({ status });
+// DELETE /api/tools/:id
+exports.deleteTool = async (req, res, next) => {
+  try {
+    const deletedTool = await toolsService.deleteTool(req.params.id);
+    if (!deletedTool) return res.status(404).json({ error: "Tool not found" });
+    res.json({ message: "Tool deleted successfully" });
+  } catch (err) {
+    next(err);
+  }
 };

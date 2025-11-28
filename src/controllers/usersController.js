@@ -1,90 +1,56 @@
 const userService = require('../services/userService');
 
-// GET all users
+// GET /api/users
 exports.getUsers = async (req, res, next) => {
   try {
-    const { page, limit, department, status } = req.query;
-    const filters = { department, status };
-    const result = await userService.getUsers({ page, limit, filters });
-    res.json(result);
+    const filters = { department: req.query.department, role: req.query.role };
+    const options = { page: req.query.page, limit: req.query.limit };
+    const { users, total, filtered, page, limit } = await userService.getUsers(filters, options);
+
+    res.json({ data: users, total, filtered, pagination: { page, limit } });
   } catch (err) {
     next(err);
   }
 };
 
-// GET by ID or name
+// GET /api/users/:id
 exports.getUserById = async (req, res, next) => {
   try {
-    const user = await userService.getUserByIdOrName(req.params.id);
-    if (!user) return res.status(404).json({ error: 'User not found' });
+    const user = await userService.getUserById(req.params.id);
+    if (!user) return res.status(404).json({ error: "User not found" });
     res.json(user);
   } catch (err) {
     next(err);
   }
 };
 
-// POST new user
+// POST /api/users
 exports.createUser = async (req, res, next) => {
   try {
-    const user = await userService.createUser(req.body);
-    res.status(201).json(user);
+    const newUser = await userService.createUser(req.body);
+    res.status(201).json({ message: "User created successfully", user: newUser });
   } catch (err) {
     next(err);
   }
 };
 
-// PUT update user
+// PUT /api/users/:id
 exports.updateUser = async (req, res, next) => {
   try {
-    const user = await userService.updateUser(req.params.id, req.body);
-    if (!user) return res.status(404).json({ error: 'User not found' });
-    res.json(user);
+    const updatedUser = await userService.updateUser(req.params.id, req.body);
+    if (!updatedUser) return res.status(404).json({ error: "User not found" });
+    res.json({ message: "User updated successfully", user: updatedUser });
   } catch (err) {
     next(err);
   }
 };
 
-// DELETE user
+// DELETE /api/users/:id
 exports.deleteUser = async (req, res, next) => {
   try {
-    const user = await userService.deleteUser(req.params.id);
-    if (!user) return res.status(404).json({ error: 'User not found' });
-    res.json({ message: 'User deleted successfully' });
-  } catch (err) {
-    next(err);
-  }
-};
-
-// SUMMARY
-exports.getUsersSummary = async (req, res, next) => {
-  try {
-    const activeUsers = await userService.countUsersByStatus('active');
-    const inactiveUsers = await userService.countUsersByStatus('inactive');
-    res.json({ activeUsers, inactiveUsers });
-  } catch (err) {
-    next(err);
-  }
-};
-
-
-// FILTER
-exports.filterUsers = async (req, res, next) => {
-  try {
-    const { department, status } = req.query;
-    const filters = { department, status };
-    const result = await userService.getUsers({ filters });
-    res.json(result);
-  } catch (err) {
-    next(err);
-  }
-};
-
-// PAGINATE
-exports.paginateUsers = async (req, res, next) => {
-  try {
-    const { page, limit } = req.query;
-    const result = await userService.getUsers({ page, limit });
-    res.json(result);
+    const deletedUser = await userService.deleteUser(req.params.id);
+    if (!deletedUser) return res.status(404).json({ error: "User not found" });
+    res.json({ message: "User deleted successfully" });
   } catch (err) {
     next(err);
   }
